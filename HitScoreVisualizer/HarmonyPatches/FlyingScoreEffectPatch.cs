@@ -53,6 +53,7 @@ internal class FlyingScoreEffectPatch : IAffinity
 			targetPos += config.TargetPositionOffset.Value;
 		}
 
+		__instance._text.ForceMeshUpdate();
 		__instance.InitAndPresent(duration, targetPos, cutScoreBuffer.noteCutInfo.worldRotation, false);
 
 		return false;
@@ -83,5 +84,18 @@ internal class FlyingScoreEffectPatch : IAffinity
 		var (text, color) = config.Judge(in judgmentDetails);
 		__instance._text.text = text;
 		__instance._color = color;
+	}
+
+	[AffinityPostfix]
+	[AffinityPatch(typeof(FlyingScoreEffect), nameof(FlyingScoreEffect.ManualUpdate))]
+	internal void ManualUpdate(FlyingScoreEffect __instance)
+	{
+		foreach (var subText in __instance._text.m_subTextObjects)
+		{
+			if (subText != null)
+			{
+				subText.renderer.SetPropertyBlock(FlyingScoreEffect._materialPropertyBlock);
+			}
+		}
 	}
 }
