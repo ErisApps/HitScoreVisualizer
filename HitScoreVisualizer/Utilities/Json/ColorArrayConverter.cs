@@ -1,54 +1,64 @@
 using System;
-using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using UnityEngine;
 
 namespace HitScoreVisualizer.Utilities.Json;
 
-public class ColorArrayConverter : JsonConverter
+public class ColorArrayConverter : JsonConverter<Color>
 {
-	// Converts a 4-decimal array such as [1.0, 1.0, 1.0, 1.0]
-
-	private static Regex ColorRegex { get; } = new(
-		@"\[\s*(?<r>\d+(\.?\d+)?)\s*,\s*(?<g>\d+(\.?\d+)?)\s*,\s*(?<b>\d+(\.?\d+)?)\s*,\s*(?<a>\d+(\.?\d+)?)\s*\]",
-		RegexOptions.ExplicitCapture | RegexOptions.Compiled);
-
-	public override void WriteJson(JsonWriter writer, object? value, JsonSerializer serializer)
+	public override void WriteJson(JsonWriter writer, Color value, JsonSerializer serializer)
 	{
-		if (value is not Color c)
-		{
-			return;
-		}
-
 		writer.WriteStartArray();
-		writer.WriteValue(c.r);
-		writer.WriteValue(c.g);
-		writer.WriteValue(c.b);
-		writer.WriteValue(c.a);
+		writer.WriteValue(value.r);
+		writer.WriteValue(value.g);
+		writer.WriteValue(value.b);
+		writer.WriteValue(value.a);
 		writer.WriteEndArray();
 	}
 
-	public override object ReadJson(JsonReader reader, Type objectType, object? existingValue, JsonSerializer serializer)
+	public override Color ReadJson(JsonReader reader, Type objectType, Color existingValue, bool hasExistingValue, JsonSerializer serializer)
 	{
-		var str = serializer.Deserialize(reader)?.ToString();
-		if (str is null)
+		if (reader.TokenType != JsonToken.StartArray)
 		{
-			return objectType == typeof(Color) ? default(Color) : null!;
+			reader.Skip();
+			return default;
 		}
 
-		var match = ColorRegex.Match(str);
+		var color = default(Color);
+		var count = 0;
+		var valid = true;
 
-		return match.Success
-		       && float.TryParse(match.Groups["r"].Value, out var r)
-		       && float.TryParse(match.Groups["g"].Value, out var g)
-		       && float.TryParse(match.Groups["b"].Value, out var b)
-		       && float.TryParse(match.Groups["a"].Value, out var a)
-			? new Color(r, g, b, a)
-			: objectType == typeof(Color) ? default(Color) : null!;
-	}
+		while (reader.Read() && reader.TokenType != JsonToken.EndArray)
+		{
+			// Keep reading until the end of the array, even with extra values, so the rest of the config is read correctly
+			if (count == 4 || reader.TokenType == JsonToken.Comment)
+			{
+				reader.Skip();
+				continue;
+			}
 
-	public override bool CanConvert(Type objectType)
-	{
-		return objectType == typeof(Color?) || objectType == typeof(Color);
+			switch (reader.Value)
+			{
+				case double value:
+					color[count] = (float) value;
+					break;
+				case long value:
+					color[count] = value;
+					break;
+				default:
+					valid = false;
+					reader.Skip();
+					break;
+			}
+
+			count++;
+		}
+
+		if (!valid || count < 4)
+		{
+			return default;
+		}
+
+		return color;
 	}
 }
