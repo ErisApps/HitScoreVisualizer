@@ -7,8 +7,17 @@ namespace HitScoreVisualizer.HarmonyPatches;
 
 public static class TranspilerHelper
 {
+	public static CodeMatcher LogMessage(this CodeMatcher matcher, object message)
+	{
+		Plugin.Log.Notice(message.ToString());
+		return matcher;
+	}
+
 	public static CodeMatcher LogInstructionsFromPosition(this CodeMatcher matcher, int count) =>
 		matcher.LogInstructions(matcher.Instructions().Skip(matcher.Pos).Take(count));
+
+	public static CodeMatcher LogInstructionsFromPosition(this CodeMatcher matcher, int count, int offset) =>
+		matcher.LogInstructions(matcher.Instructions().Skip(matcher.Pos + offset).Take(count));
 
 	public static CodeMatcher LogInstructions(this CodeMatcher matcher, int count, int offset) =>
 		matcher.LogInstructions(matcher.Instructions().Skip(offset).Take(count));
