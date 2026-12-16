@@ -15,10 +15,10 @@ internal class JudgmentsValidation : IConfigValidation
 
 	public bool IsValid(HsvConfigModel config)
 	{
-		var judgments = propertyGetter(config).ToList();
-		if (judgments is [])
+		var judgments = propertyGetter(config)?.ToList();
+		if (judgments is null or [])
 		{
-			Plugin.Log.Warn("Config contains no Judgments when it should specify at least one Judgment");
+			Plugin.Log.Warn("Config contains no Judgments when it should specify at least one or more 'judgments' and 'chainHeadJudgments'");
 			return false;
 		}
 
