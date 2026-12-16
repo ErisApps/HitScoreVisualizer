@@ -7,7 +7,7 @@
 		<PluginId>HitScoreVisualizer</PluginId>
 		<PluginName>HitScoreVisualizer</PluginName>
 		<Authors>Eris</Authors>
-		<Version>3.7.5</Version>
+		<Version>3.7.6</Version>
 		<GameVersion>1.44.2</GameVersion>
 		<Description>
 			Visualizes the scores of your hits! Overly complex config options! Numbers?
